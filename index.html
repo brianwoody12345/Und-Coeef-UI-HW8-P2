@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Method of Undetermined Coefficients</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Latin+Modern+Math&family=CMU+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a1a;
+            color: #ffffff;
+            font-family: 'CMU Serif', 'Latin Modern Math', serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .scene {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .math-container {
+            text-align: center;
+            max-width: 1100px;
+            width: 95%;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #4fc3f7;
+            margin-bottom: 15px;
+            text-align: center;
+            font-family: 'Latin Modern Math', 'CMU Serif', serif;
+            flex-shrink: 0;
+        }
+        
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .math-line {
+            font-size: 1.5em;
+            margin: 8px 0;
+            color: #e3f2fd;
+            text-align: center;
+            line-height: 1.2;
+            opacity: 0;
+            transform: translateY(20px);
+            max-width: 100%;
+        }
+        
+        .compact-line {
+            font-size: 1.4em;
+            margin: 6px 0;
+            line-height: 1.1;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in {
+            animation: fadeInUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .superscript {
+            vertical-align: super;
+            font-size: 0.7em;
+            margin-left: 1px;
+        }
+        
+        .subscript {
+            vertical-align: sub;
+            font-size: 0.7em;
+            margin-left: 1px;
+        }
+        
+        .matrix {
+            display: inline-table;
+            vertical-align: middle;
+            margin: 0 3px;
+            border-collapse: collapse;
+        }
+        
+        .matrix-row {
+            display: table-row;
+        }
+        
+        .matrix-cell {
+            display: table-cell;
+            padding: 0px 4px;
+            text-align: center;
+            font-size: 0.8em;
+        }
+        
+        .vertical-bar {
+            border-left: 1px solid #e3f2fd;
+            border-right: 1px solid #e3f2fd;
+            padding: 0 4px;
+            margin: 0 3px;
+            display: inline-block;
+        }
+        
+        .final-box {
+            border: 2px solid #4fc3f7;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin: 15px 0;
+            background: rgba(79, 195, 247, 0.1);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.25);
+            font-size: 1.8em;
+            font-weight: bold;
+            flex-shrink: 0;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .slide-counter {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            color: #666;
+            font-size: 0.9em;
+            font-family: 'CMU Serif', serif;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background: rgba(79, 195, 247, 0.2);
+            border: 1px solid #4fc3f7;
+            color: #4fc3f7;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'CMU Serif', serif;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: rgba(79, 195, 247, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .control-btn:disabled:hover {
+            background: rgba(79, 195, 247, 0.2);
+            transform: none;
+        }
+        
+        .paused {
+            background: rgba(255, 87, 87, 0.2);
+            border-color: #ff5757;
+            color: #ff5757;
+        }
+        
+        .spacer {
+            height: 5px;
+            flex-shrink: 0;
+        }
+        
+        .tiny-spacer {
+            height: 3px;
+            flex-shrink: 0;
+        }
+        
+        .highlight {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+        
+        .step-number {
+            color: #4fc3f7;
+            font-weight: bold;
+        }
+        
+        .coefficient-box {
+            border: 1px solid #ffeb3b;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            background: rgba(255, 235, 59, 0.1);
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="math-container">
+            <div class="title" id="slideTitle">Method of Undetermined Coefficients</div>
+            <div class="content-area" id="contentArea">
+                <div class="math-line">Problem 2: Determine suitable form for Yₚ(t)</div>
+                <div class="spacer"></div>
+                <div class="math-line">(A) y″ + 3y′ = 2t⁴ + t²e⁻³ᵗ + sin(3t)</div>
+                <div class="math-line">(B) y″ + 4y = t²sin(2t) + (6t+7)cos(2t)</div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="control-btn" id="pauseBtn">Pause</button>
+            <button class="control-btn" id="prevBtn" disabled>Previous</button>
+            <button class="control-btn" id="nextBtn">Next</button>
+        </div>
+        <div class="slide-counter" id="counter">1/12</div>
+    </div>
+
+    <script>
+        const slides = [
+            {
+                title: "Problem Statement",
+                content: [
+                    "<span class='step-number'>Problem 2:</span> Determine suitable form for Yₚ(t)",
+                    "Using method of undetermined coefficients",
+                    "<div class='coefficient-box'>(A) y″ + 3y′ = 2t⁴ + t²e⁻³ᵗ + sin(3t)</div>",
+                    "<div class='coefficient-box'>(B) y″ + 4y = t²sin(2t) + (6t+7)cos(2t)</div>",
+                    "We do NOT need to find the actual coefficients"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Analyze the Differential Equation",
+                content: [
+                    "<span class='step-number'>Part A:</span> y″ + 3y′ = 2t⁴ + t²e⁻³ᵗ + sin(3t)",
+                    "Homogeneous equation: y″ + 3y′ = 0",
+                    "Characteristic equation: r² + 3r = 0",
+                    "r(r + 3) = 0 ⇒ r = 0, r = -3",
+                    "Homogeneous solution: yₕ = c₁ + c₂e⁻³ᵗ"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Nonhomogeneous Terms Analysis",
+                content: [
+                    "Nonhomogeneous terms:",
+                    "1. 2t⁴ (polynomial of degree 4)",
+                    "2. t²e⁻³ᵗ (exponential times polynomial)",
+                    "3. sin(3t) (trigonometric function)",
+                    "We'll handle each term separately"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Term 1 - Polynomial 2t⁴",
+                content: [
+                    "For term: 2t⁴",
+                    "Since r = 0 is a root of multiplicity 1",
+                    "We multiply standard polynomial guess by t¹",
+                    "Standard guess for t⁴: At⁴ + Bt³ + Ct² + Dt + E",
+                    "Modified guess: t(At⁴ + Bt³ + Ct² + Dt + E)",
+                    "= At⁵ + Bt⁴ + Ct³ + Dt² + Et"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Term 2 - t²e⁻³ᵗ",
+                content: [
+                    "For term: t²e⁻³ᵗ",
+                    "Since r = -3 is a root of multiplicity 1",
+                    "We multiply standard guess by t¹",
+                    "Standard guess for t²e⁻³ᵗ: (Ft² + Gt + H)e⁻³ᵗ",
+                    "Modified guess: t(Ft² + Gt + H)e⁻³ᵗ",
+                    "= (Ft³ + Gt² + Ht)e⁻³ᵗ"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part A: Term 3 - sin(3t)",
+                content: [
+                    "For term: sin(3t)",
+                    "Since ±3i are NOT roots of characteristic equation",
+                    "Standard guess for sin(3t): I sin(3t) + J cos(3t)",
+                    "No modification needed"
+                ],
+                duration: 7000
+            },
+            {
+                title: "Part A: Combined Particular Solution",
+                content: [
+                    "<span class='step-number'>Part A Final Form:</span>",
+                    "Yₚ(t) = Yₚ₁ + Yₚ₂ + Yₚ₃",
+                    "Yₚ₁ = At⁵ + Bt⁴ + Ct³ + Dt² + Et",
+                    "Yₚ₂ = (Ft³ + Gt² + Ht)e⁻³ᵗ",
+                    "Yₚ₃ = I sin(3t) + J cos(3t)",
+                    "<div class='final-box'>Yₚ(t) = At⁵ + Bt⁴ + Ct³ + Dt² + Et + (Ft³ + Gt² + Ht)e⁻³ᵗ + I sin(3t) + J cos(3t)</div>"
+                ],
+                duration: 10000
+            },
+            {
+                title: "Part B: Analyze the Differential Equation",
+                content: [
+                    "<span class='step-number'>Part B:</span> y″ + 4y = t²sin(2t) + (6t+7)cos(2t)",
+                    "Homogeneous equation: y″ + 4y = 0",
+                    "Characteristic equation: r² + 4 = 0",
+                    "r = ±2i",
+                    "Homogeneous solution: yₕ = c₁cos(2t) + c₂sin(2t)"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Nonhomogeneous Terms Analysis",
+                content: [
+                    "Nonhomogeneous terms:",
+                    "1. t²sin(2t) (polynomial times sine)",
+                    "2. (6t+7)cos(2t) (polynomial times cosine)",
+                    "Both terms have frequency ω = 2",
+                    "Which matches the homogeneous solution frequency"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Resonance Case",
+                content: [
+                    "Since ±2i are roots of characteristic equation",
+                    "We have resonance!",
+                    "Standard guess for sin(2t) or cos(2t) gets multiplied by t",
+                    "For polynomials times trig functions:",
+                    "Multiply standard guess by tᵐ where m is multiplicity",
+                    "Here m = 1 (simple roots)"
+                ],
+                duration: 8000
+            },
+            {
+                title: "Part B: Construct Particular Solution",
+                content: [
+                    "For t²sin(2t): Standard guess would be",
+                    "(At² + Bt + C)sin(2t) + (Dt² + Et + F)cos(2t)",
+                    "But due to resonance, multiply by t:",
+                    "t[(At² + Bt + C)sin(2t) + (Dt² + Et + F)cos(2t)]",
+                    "= (At³ + Bt² + Ct)sin(2t) + (Dt³ + Et² + Ft)cos(2t)"
+                ],
+                duration: 9000
+            },
+            {
+                title: "Part B: Final Combined Form",
+                content: [
+                    "<span class='step-number'>Part B Final Form:</span>",
+                    "Combine both terms (same frequency):",
+                    "Yₚ(t) = (At³ + Bt² + Ct)sin(2t) + (Dt³ + Et² + Ft)cos(2t)",
+                    "Where A, B, C, D, E, F are undetermined coefficients",
+                    "<div class='final-box'>Yₚ(t) = (At³ + Bt² + Ct)sin(2t) + (Dt³ + Et² + Ft)cos(2t)</div>",
+                    "Complete! ✓"
+                ],
+                duration: 10000
+            }
+        ];
+
+        let currentSlide = 0;
+        let slideInterval;
+        let isPaused = false;
+
+        function showSlide(slideIndex) {
+            const slide = slides[slideIndex];
+            const titleElement = document.getElementById('slideTitle');
+            const contentArea = document.getElementById('contentArea');
+            const counter = document.getElementById('counter');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Update title
+            titleElement.textContent = slide.title;
+            
+            // Build content
+            let contentHTML = '';
+            slide.content.forEach(line => {
+                if (line.includes('final-box')) {
+                    contentHTML += line;
+                } else {
+                    contentHTML += `<div class="math-line">${line}</div>`;
+                }
+                if (!line.includes('final-box')) {
+                    contentHTML += `<div class="tiny-spacer"></div>`;
+                }
+            });
+            
+            contentArea.innerHTML = contentHTML;
+            counter.textContent = `${slideIndex + 1}/${slides.length}`;
+            
+            // Update button states
+            prevBtn.disabled = slideIndex === 0;
+            nextBtn.disabled = slideIndex === slides.length - 1;
+            
+            // Animate ALL elements with proper sequential timing
+            const allElements = contentArea.querySelectorAll('.math-line, .compact-line, .final-box');
+            allElements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.4}s`;
+                element.classList.remove('fade-in');
+                setTimeout(() => {
+                    element.classList.add('fade-in');
+                }, 100 + (index * 400));
+            });
+            
+            currentSlide = slideIndex;
+            
+            // Set up auto-advance with custom duration for each slide
+            if (!isPaused) {
+                clearInterval(slideInterval);
+                slideInterval = setInterval(nextSlide, slide.duration);
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function togglePause() {
+            const pauseBtn = document.getElementById('pauseBtn');
+            isPaused = !isPaused;
+            
+            if (isPaused) {
+                clearInterval(slideInterval);
+                pauseBtn.textContent = 'Resume';
+                pauseBtn.classList.add('paused');
+            } else {
+                pauseBtn.textContent = 'Pause';
+                pauseBtn.classList.remove('paused');
+                // Resume with current slide's duration
+                slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+            }
+        }
+
+        // Event listeners for controls
+        document.getElementById('pauseBtn').addEventListener('click', togglePause);
+        document.getElementById('prevBtn').addEventListener('click', previousSlide);
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+        // Manual navigation via click/spacebar (doesn't affect pause state)
+        document.addEventListener('click', (e) => {
+            // Only advance if clicking on the main content (not controls)
+            if (!e.target.closest('.controls')) {
+                clearInterval(slideInterval);
+                nextSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'ArrowRight') {
+                clearInterval(slideInterval);
+                nextSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            } else if (e.key === 'ArrowLeft') {
+                clearInterval(slideInterval);
+                previousSlide();
+                if (!isPaused) {
+                    slideInterval = setInterval(nextSlide, slides[currentSlide].duration);
+                }
+            } else if (e.key === 'p' || e.key === 'P') {
+                togglePause();
+            }
+        });
+
+        // Start with first slide
+        showSlide(0);
+    </script>
+</body>
+</html>
